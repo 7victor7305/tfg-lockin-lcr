@@ -20,7 +20,34 @@ def test_sin_fichero_da_valores_por_defecto(carpeta_cfg):
     assert aviso == ''
     assert cfg == config.POR_DEFECTO
     assert cfg['sr830']['recurso'] == 'GPIB0::8::INSTR' and cfg['lcr']['recurso'] == 'GPIB0::4::INSTR'
+
+
+def test_sin_pendrive_usa_documentos(carpeta_cfg, monkeypatch):
+    monkeypatch.setenv('TFG_APP_CARPETA_TFG', '')            # «no hay pendrive»
+    cfg, _ = config.cargar()
     assert config.carpeta_datos(cfg).endswith('TFG_datos')
+    assert config.carpeta_instrumento(cfg, 'lcr').endswith(os.path.join('TFG_datos', 'LCR meter'))
+    assert config.carpeta_instrumento(cfg, 'sr830').endswith(os.path.join('TFG_datos', 'Lock IN'))
+
+
+def test_con_pendrive_usa_su_carpeta_tfg(carpeta_cfg, monkeypatch, tmp_path):
+    tfg = tmp_path / 'X' / 'TFG'
+    (tfg / 'LCR meter').mkdir(parents=True)
+    assert config.es_carpeta_tfg(str(tfg)) and not config.es_carpeta_tfg(str(tmp_path))
+    monkeypatch.setenv('TFG_APP_CARPETA_TFG', str(tfg))
+    cfg, _ = config.cargar()
+    assert config.carpeta_instrumento(cfg, 'lcr') == str(tfg / 'LCR meter')
+    cfg['carpeta_datos'] = r'E:\otra'                        # una carpeta elegida manda
+    assert config.carpeta_instrumento(cfg, 'sr830') == r'E:\otra\Lock IN'
+
+
+def test_encuentra_la_carpeta_tfg_del_pendrive(monkeypatch):
+    """Ejecutado desde el pendrive (TFG\\app_tfg), encuentra TFG subiendo de carpeta."""
+    from conftest import APP
+    if not config.es_carpeta_tfg(str(APP.parent)):
+        pytest.skip('app_tfg no está dentro de la carpeta TFG del pendrive')
+    monkeypatch.delenv('TFG_APP_CARPETA_TFG', raising=False)
+    assert os.path.normcase(config.buscar_carpeta_tfg()) == os.path.normcase(str(APP.parent))
 
 
 def test_guardar_y_cargar(carpeta_cfg):

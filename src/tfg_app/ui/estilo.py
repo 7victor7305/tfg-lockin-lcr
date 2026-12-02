@@ -35,6 +35,7 @@ QLabel#nota { color: #5b6470; }
 QLabel#titulo { font-size: 13pt; font-weight: bold; color: #1f4e79; }
 QLabel#idn { font-family: Consolas; color: #1c2430; }
 QLabel#estado { font-size: 12pt; font-weight: bold; }
+QLabel#lectura { font-family: Consolas; font-size: 18pt; font-weight: bold; color: #1f4e79; }
 QFrame#aviso { background: #fff6dd; border: 1px solid #e8c76a; border-radius: 6px; }
 QFrame#aviso QLabel { color: #6b4e00; }
 QFrame#tarjeta { border: 1px solid #c8ced6; border-radius: 8px; background: #fbfcfd; }

@@ -12,7 +12,8 @@
 | Instrumentos | SR830 y LCR en adaptadores GPIB distintos. PC del laboratorio con Windows 10 |
 | Gráficas | matplotlib embebido en todas las pestañas: se reutiliza el código de dibujo existente, la exportación tiene calidad de publicación y el ritmo de datos (≤ ~10 puntos/s) no necesita pyqtgraph |
 | CSV nuevos | Metadatos en líneas `# clave: valor` al principio, mismas columnas que los scripts actuales, `;` y punto decimal, UTF-8 con BOM. Se sigue escribiendo `_parametros.txt` para que los programas antiguos los lean |
-| Configuración | `%APPDATA%\TFG_Lockin_LCR\config.json`. Datos por defecto en `Documentos\TFG_datos` |
+| Configuración | `%APPDATA%\TFG_Lockin_LCR\config.json` |
+| Dónde se guardan los datos (cambiado el 2 de diciembre al empezar la Fase 3) | En la carpeta TFG del pendrive, buscada sola en cualquier letra de unidad: `TFG\Lock IN\<circuito>\` o `TFG\LCR meter\<circuito>\`, con nombre `<circuito>_<valores nominales>.csv` (p. ej. `RC-serie_R1k_C100n.csv`; si existe, `_2`, `_3`...). Sin pendrive, `Documentos\TFG_datos\...` |
 | Build | venv limpio con Python 3.11 de python.org (sin conda) y sin pandas (Excel con openpyxl) |
 | Backend VISA | GPIB: NI-VISA o, si falta, `ni4882.dll` directo. Serie: NI-VISA o pyvisa-py + pyserial. Si no hay ninguno, mensaje claro con qué instalar |
 
@@ -26,6 +27,8 @@
   - [x] Ventana con las cinco pestañas, Conexión (drivers, búsqueda, conexión real/simulada en segundo plano, estado e *IDN?) y Ajustes (carpeta de datos, instrumentos por defecto, `%APPDATA%\TFG_Lockin_LCR\config.json`). 142 tests.
   - [ ] Prueba del usuario: [`docs/FASE2_PRUEBAS.md`](FASE2_PRUEBAS.md).
 - [ ] **Fase 3**: pestaña de medida del LCR.
+  - [x] Pestaña con lo de `interfaz_lcr.py` (barrido en frecuencia o nivel, medida puntual, corrección, ajuste), iniciar/pausar/parar, gráfica en vivo, CSV punto a punto con metadatos, `_parametros.txt`, Excel y PNG. Carpetas por circuito en el pendrive. Mismos comandos que el original (comprobado por test). 173 tests.
+  - [ ] Prueba del usuario: [`docs/FASE3_PRUEBAS.md`](FASE3_PRUEBAS.md).
 - [ ] **Fase 4**: pestaña de medida del Lock-in.
 - [ ] **Fase 5**: pestaña de Análisis, con tests de regresión frente a los scripts antiguos.
 - [ ] **Fase 6**: PyInstaller `--onedir`, Inno Setup, GitHub Actions y prueba en Windows Sandbox.

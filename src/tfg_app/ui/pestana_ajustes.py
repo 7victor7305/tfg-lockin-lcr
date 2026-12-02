@@ -39,15 +39,18 @@ class PestanaAjustes(QtWidgets.QWidget):
         b_cambiar.clicked.connect(self._elegir_carpeta)
         b_abrir = QtWidgets.QPushButton('Abrir')
         b_abrir.clicked.connect(lambda: abrir_en_explorador(self._carpeta_mostrada()))
-        self.b_defecto = QtWidgets.QPushButton('Por defecto')
-        self.b_defecto.setToolTip(config.carpeta_datos_por_defecto())
+        self.b_defecto = QtWidgets.QPushButton('Automática')
+        self.b_defecto.setToolTip('La carpeta TFG del pendrive, en la letra de unidad que tenga')
         self.b_defecto.clicked.connect(lambda: self._poner_carpeta(''))
         gl.addWidget(self.ed_carpeta, 0, 0)
         gl.addWidget(b_cambiar, 0, 1)
         gl.addWidget(b_abrir, 0, 2)
         gl.addWidget(self.b_defecto, 0, 3)
-        gl.addWidget(nota('Las medidas se guardan aquí (en subcarpetas por instrumento). Por defecto, '
-                          'Documentos\\TFG_datos. Puede ser una carpeta del pendrive o de OneDrive.'), 1, 0, 1, 4)
+        gl.addWidget(nota('Las medidas del Lock-in se guardan en «Lock IN» y las del LCR en «LCR meter», '
+                          'dentro de una carpeta por circuito: …\\LCR meter\\RC-serie\\RC-serie_R1k_C100n.csv. '
+                          'En automático se usa la carpeta TFG del pendrive (la que tiene «Lock IN» y '
+                          '«LCR meter»), aunque cambie la letra de la unidad; si el pendrive no está, '
+                          'Documentos\\TFG_datos.'), 1, 0, 1, 4)
         gl.setColumnStretch(0, 1)
         lay.addWidget(g)
 
@@ -120,11 +123,17 @@ class PestanaAjustes(QtWidgets.QWidget):
 
     # -------------------------------------------------------------- carpeta
     def _carpeta_mostrada(self):
-        return self._carpeta_elegida or config.carpeta_datos_por_defecto()
+        return config.carpeta_datos({'carpeta_datos': self._carpeta_elegida})
 
     def _poner_carpeta(self, carpeta, sucio=True):
         self._carpeta_elegida = carpeta
-        self.ed_carpeta.setText(self._carpeta_mostrada() + ('' if carpeta else '   (por defecto)'))
+        if carpeta:
+            sufijo = ''
+        elif config.buscar_carpeta_tfg():
+            sufijo = '   (automática: pendrive)'
+        else:
+            sufijo = '   (automática: no se encuentra el pendrive)'
+        self.ed_carpeta.setText(self._carpeta_mostrada() + sufijo)
         self.b_defecto.setEnabled(bool(carpeta))
         if sucio:
             self._sucio()
@@ -133,8 +142,8 @@ class PestanaAjustes(QtWidgets.QWidget):
         d = QtWidgets.QFileDialog.getExistingDirectory(self, 'Carpeta de datos', self._carpeta_mostrada())
         if d:
             d = os.path.normpath(d)
-            self._poner_carpeta('' if os.path.normcase(d) == os.path.normcase(config.carpeta_datos_por_defecto())
-                                else d)
+            self._poner_carpeta('' if os.path.normcase(d) == os.path.normcase(self._carpeta_mostrada()) and
+                                not self._carpeta_elegida else d)
 
     # -------------------------------------------------------------- cargar / guardar
     def _sucio(self, *_):

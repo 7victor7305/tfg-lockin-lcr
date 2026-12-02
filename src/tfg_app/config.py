@@ -10,12 +10,17 @@ Para las pruebas se puede cambiar la carpeta con la variable de entorno TFG_APP_
 - Si el fichero está dañado se aparta (config.json.danado) y se arranca con los valores por defecto.
 - Se escribe en un temporal y se renombra: un corte a mitad no deja el fichero a medias.
 
-La carpeta de datos se guarda vacía mientras sea la de por defecto (Documentos\\TFG_datos), así
-sigue funcionando si se copia la configuración a otro usuario u otro PC.
+Carpeta de datos: vacía = automática. Se usa la carpeta TFG del pendrive (la que contiene
+«Lock IN» y «LCR meter»), esté en la letra de unidad que esté; si el pendrive no está conectado,
+Documentos\\TFG_datos. Dentro, cada instrumento tiene su subcarpeta y cada circuito la suya:
+
+    <carpeta>\\LCR meter\\RC-serie\\RC-serie_R1k_C100n.csv
+    <carpeta>\\Lock IN\\RC-serie\\RC-serie_R10k_C10n.csv
 """
 import copy
 import json
 import os
+import sys
 from datetime import datetime
 
 NOMBRE_CARPETA = 'TFG_Lockin_LCR'
@@ -23,7 +28,7 @@ VERSION = 1
 
 POR_DEFECTO = {
     'version': VERSION,
-    'carpeta_datos': '',                 # '' = Documentos\TFG_datos
+    'carpeta_datos': '',                 # '' = automática (pendrive TFG o Documentos\TFG_datos)
     'conectar_al_iniciar': False,
     'sr830': {
         'recurso': 'GPIB0::8::INSTR',
@@ -37,6 +42,13 @@ POR_DEFECTO = {
         'timeout_s': 10.0,
         'baudios': 9600,
         'sim': {'tipo': 'RC serie', 'R': 1e3, 'C': 100e-9, 'L': 10e-3},
+    },
+    # último formulario de la pestaña «Medida LCR» (valores por defecto = los de interfaz_lcr.py)
+    'medida_lcr': {
+        'circuito': 'RC serie', 'otro': '', 'R': '1k', 'C': '100n', 'L': '10m',
+        'primario': 'Z', 'secundario': 'P', 'tipo_ac': 'V', 'nivel': '1.0', 'frecuencia': '1000',
+        'precision': 'Media', 'rango': 'AUTO', 'promedios': 1, 'retardo_ms': '0',
+        'variable': 'f', 'inicio': '20', 'fin': '1M', 'puntos': 41, 'log': True, 'ajuste': '',
     },
 }
 
@@ -72,9 +84,80 @@ def carpeta_datos_por_defecto():
     return os.path.join(carpeta_documentos(), 'TFG_datos')
 
 
+# subcarpeta de cada instrumento (las que ya hay en el pendrive)
+SUBCARPETAS = {'sr830': 'Lock IN', 'lcr': 'LCR meter'}
+
+
+def es_carpeta_tfg(ruta):
+    """True si la carpeta contiene «Lock IN» o «LCR meter» (la carpeta TFG del pendrive)."""
+    try:
+        return any(os.path.isdir(os.path.join(ruta, s)) for s in SUBCARPETAS.values())
+    except OSError:
+        return False
+
+
+def _unidades():
+    """Letras de las unidades locales, primero las extraíbles. Las de red y los lectores de CD
+    se saltan: pueden tardar segundos en responder."""
+    if os.name != 'nt':
+        return []
+    import ctypes
+    k32 = ctypes.windll.kernel32
+    mascara = k32.GetLogicalDrives()
+    extraibles, fijas = [], []
+    for i in range(26):
+        if mascara & (1 << i):
+            letra = chr(65 + i)
+            tipo = k32.GetDriveTypeW(f'{letra}:\\')
+            if tipo == 2:                                  # DRIVE_REMOVABLE (pendrive)
+                extraibles.append(letra)
+            elif tipo == 3:                                # DRIVE_FIXED (también discos USB)
+                fijas.append(letra)
+    return extraibles + fijas
+
+
+def buscar_carpeta_tfg():
+    """Carpeta TFG del pendrive, o '' si no se encuentra.
+
+    1) Si el programa se ejecuta desde dentro de ella (p. ej. F:\\TFG\\app_tfg), esa.
+    2) Si no, X:\\TFG en cada unidad (primero las extraíbles).
+    Para las pruebas se puede fijar con la variable de entorno TFG_APP_CARPETA_TFG."""
+    if 'TFG_APP_CARPETA_TFG' in os.environ:
+        return os.environ['TFG_APP_CARPETA_TFG']
+    aqui = os.path.abspath(sys.executable if getattr(sys, 'frozen', False) else __file__)
+    d = os.path.dirname(aqui)
+    while True:
+        if es_carpeta_tfg(d):
+            return d
+        padre = os.path.dirname(d)
+        if padre == d:
+            break
+        d = padre
+    if os.name == 'nt':
+        import ctypes
+        # sin el cuadro «No hay ningún disco en la unidad» si hay un lector de tarjetas vacío
+        k32 = ctypes.windll.kernel32
+        previo = ctypes.c_uint(0)
+        k32.SetThreadErrorMode(0x0001 | 0x8000, ctypes.byref(previo))
+        try:
+            for letra in _unidades():
+                ruta = f'{letra}:\\TFG'
+                if es_carpeta_tfg(ruta):
+                    return ruta
+        finally:
+            k32.SetThreadErrorMode(previo.value, None)
+    return ''
+
+
 def carpeta_datos(cfg):
-    """Carpeta donde se guardan las medidas (la elegida o la de por defecto)."""
-    return cfg.get('carpeta_datos') or carpeta_datos_por_defecto()
+    """Carpeta donde se guardan las medidas: la elegida o, en automático, la carpeta TFG del
+    pendrive (o Documentos\\TFG_datos si el pendrive no está)."""
+    return cfg.get('carpeta_datos') or buscar_carpeta_tfg() or carpeta_datos_por_defecto()
+
+
+def carpeta_instrumento(cfg, clave):
+    """Carpeta de las medidas de un instrumento ('sr830' o 'lcr')."""
+    return os.path.join(carpeta_datos(cfg), SUBCARPETAS[clave])
 
 
 def comprobar_escritura(carpeta):
