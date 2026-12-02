@@ -50,6 +50,13 @@ POR_DEFECTO = {
         'precision': 'Media', 'rango': 'AUTO', 'promedios': 1, 'retardo_ms': '0',
         'variable': 'f', 'inicio': '20', 'fin': '1M', 'puntos': 41, 'log': True, 'ajuste': '',
     },
+    # último formulario de la pestaña «Medida Lock-in» (valores por defecto = los de medir_lockin.py)
+    'medida_lockin': {
+        'circuito': 'RC serie', 'otro': '', 'R': '1k', 'C': '100n',
+        'f_inicio': '10', 'f_fin': '100k', 'puntos': '40', 'log': True, 'amplitud': '1',
+        'Rs': '10M', 'Cp': '25', 'Rsrc': '50', 'fase': '0',
+        'tau': '', 'ciclos': '10', 'pendiente': 24, 'promedios': '3', 'autorango': True, 'sensibilidad': 1.0,
+    },
 }
 
 

@@ -58,6 +58,9 @@ class FicheroMedida:
         valores = []
         for k in self.columnas:
             v = fila.get(k, math.nan)
+            if isinstance(v, int) and not isinstance(v, bool):
+                valores.append(str(v))           # como los scripts: los enteros tal cual
+                continue
             try:
                 valores.append('%.8e' % float(v))
             except (TypeError, ValueError):
@@ -67,10 +70,13 @@ class FicheroMedida:
         self._guardar_disco()
 
     def escribir_parametros(self, extra=None, ajuste_txt=None):
-        """_parametros.txt con el formato de analisis.guardar de los scripts originales."""
+        """_parametros.txt con el formato de los scripts originales. Las claves de 'extra' que ya
+        están en los metadatos los sustituyen en su sitio; las nuevas van al final."""
+        todos = dict(self.metadatos)
+        todos.update(extra or {})
         with open(self.base + '_parametros.txt', 'w', encoding='utf-8') as fh:
             fh.write(f'Fecha: {self.inicio:%Y-%m-%d %H:%M:%S}\n')
-            for k, v in list(self.metadatos.items()) + list((extra or {}).items()):
+            for k, v in todos.items():
                 fh.write(f'{k}: {_texto_meta(v)}\n')
             if ajuste_txt:
                 fh.write('\n' + ajuste_txt + '\n')

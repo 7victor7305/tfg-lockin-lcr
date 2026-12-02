@@ -25,10 +25,9 @@ from ..analisis import impedancia as imp
 from ..formato import formato_si, leer_numero
 from ..instrumentos.lcr7600 import PARAMETROS, PRECISIONES, nombre, parametros_desde_Z, unidad
 from ..medidas import lcr as medida
-from ..medidas import nombres
 from ..medidas.fichero import FicheroMedida, guardar_tabla
+from .circuito import OTRO, GrupoCircuito
 from .comunes import HiloMedida, Indicador, Preguntador, nota
-from .pestana_ajustes import abrir_en_explorador
 
 log = logging.getLogger(__name__)
 QMessageBox = QtWidgets.QMessageBox
@@ -37,9 +36,7 @@ Qt = QtCore.Qt
 CLAVE = 'lcr'
 CODIGOS = list(PARAMETROS)                                    # Z, P, RS, XS, CS, ...
 ETIQUETAS = [f'{nombre(c)}  ({c})' for c in CODIGOS]
-CIRCUITOS = ['R', 'RC serie', 'RC paralelo', 'RLC serie', 'RLC paralelo', 'Otro']
-OTRO = 'Otro'
-# componentes de cada circuito, en el orden del nombre del fichero
+# circuitos y sus componentes, en el orden del nombre del fichero
 COMPONENTES = {'R': ('R',), 'RC serie': ('R', 'C'), 'RC paralelo': ('R', 'C'),
                'RLC serie': ('R', 'L', 'C'), 'RLC paralelo': ('R', 'L', 'C'), OTRO: ('R', 'L', 'C')}
 SIN_AJUSTE = 'Ninguno'
@@ -102,35 +99,14 @@ class PestanaLCR(QtWidgets.QWidget):
         gl.addWidget(self.lb_inst)
         il.addWidget(g)
 
-        # --- circuito
-        g = QtWidgets.QGroupBox('Circuito medido')
-        f = QtWidgets.QFormLayout(g)
-        self.cb_circuito = QtWidgets.QComboBox()
-        self.cb_circuito.addItems(CIRCUITOS)
-        self.ed_otro = QtWidgets.QLineEdit()
-        self.ed_otro.setPlaceholderText('nombre del circuito, p. ej. pelicula-Au')
-        self.lb_otro = QtWidgets.QLabel('Nombre')
-        self.ed_nom = {}
-        f.addRow('Circuito', self.cb_circuito)
-        f.addRow(self.lb_otro, self.ed_otro)
-        for k, texto, ayuda in (('R', 'R nominal (Ω)', '1k, 2,2M'), ('L', 'L nominal (H)', '10m, 1u'),
-                                ('C', 'C nominal (F)', '100n, 10p')):
-            e = QtWidgets.QLineEdit()
-            e.setPlaceholderText(ayuda)
-            self.ed_nom[k] = (QtWidgets.QLabel(texto), e)
-            f.addRow(*self.ed_nom[k])
-            e.textChanged.connect(self._actualizar_destino)
-        self.lb_destino = QtWidgets.QLabel()
-        self.lb_destino.setWordWrap(True)
-        self.lb_destino.setObjectName('nota')
-        self.lb_destino.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        b = QtWidgets.QPushButton('Abrir carpeta')
-        b.clicked.connect(self._abrir_carpeta)
-        f.addRow(self.lb_destino)
-        f.addRow(b)
-        self.cb_circuito.currentTextChanged.connect(self._cambio_circuito)
-        self.ed_otro.textChanged.connect(self._actualizar_destino)
-        il.addWidget(g)
+        # --- circuito (decide la carpeta y el nombre del fichero)
+        self.grupo_circuito = GrupoCircuito(self.cfg, CLAVE, COMPONENTES)
+        self.cb_circuito = self.grupo_circuito.cb_circuito
+        self.ed_otro = self.grupo_circuito.ed_otro
+        self.ed_nom = self.grupo_circuito.ed_nom
+        self.lb_destino = self.grupo_circuito.lb_destino
+        self.grupo_circuito.cambiado.connect(self._cambio_circuito)
+        il.addWidget(self.grupo_circuito)
 
         # --- configuración (como interfaz_lcr.py)
         g = QtWidgets.QGroupBox('Configuración de la medida')
@@ -291,10 +267,7 @@ class PestanaLCR(QtWidgets.QWidget):
     def cargar_formulario(self):
         """Rellena el formulario con lo último que se usó (config['medida_lcr'])."""
         c = self.cfg['medida_lcr']
-        self.cb_circuito.setCurrentText(c['circuito'] if c['circuito'] in CIRCUITOS else 'RC serie')
-        self.ed_otro.setText(c['otro'])
-        for k in ('R', 'C', 'L'):
-            self.ed_nom[k][1].setText(c[k])
+        self.grupo_circuito.cargar(c)
         self.cb_p.setCurrentIndex(CODIGOS.index(c['primario']) if c['primario'] in CODIGOS else 0)
         self.cb_s.setCurrentIndex(1 + CODIGOS.index(c['secundario']) if c['secundario'] in CODIGOS else 0)
         self.cb_ac.setCurrentIndex(0 if c['tipo_ac'] == 'V' else 1)
@@ -309,16 +282,14 @@ class PestanaLCR(QtWidgets.QWidget):
         self.ed_fin.setText(c['fin'])
         self.sp_pts.setValue(c['puntos'])
         self.ch_log.setChecked(c['log'])
-        self._cambio_circuito(self.cb_circuito.currentText())
         if c['ajuste'] in imp.MODELOS or c['ajuste'] == SIN_AJUSTE:
             self.cb_ajuste.setCurrentText(c['ajuste'])
 
     def _recordar_formulario(self):
         p, s = self._codigos()
+        self.cfg['medida_lcr'].update(self.grupo_circuito.valores())
         self.cfg['medida_lcr'].update(
-            circuito=self.cb_circuito.currentText(), otro=self.ed_otro.text().strip(),
-            R=self.ed_nom['R'][1].text().strip(), C=self.ed_nom['C'][1].text().strip(),
-            L=self.ed_nom['L'][1].text().strip(), primario=p, secundario=s,
+            primario=p, secundario=s,
             tipo_ac='V' if self.cb_ac.currentIndex() == 0 else 'I', nivel=self.ed_nivel.text().strip(),
             frecuencia=self.ed_frec.text().strip(), precision=self.cb_prec.currentText(),
             rango=self.cb_rango.currentText().strip() or 'AUTO', promedios=self.sp_aver.value(),
@@ -331,16 +302,8 @@ class PestanaLCR(QtWidgets.QWidget):
             log.warning('No se pudo guardar la configuración: %s', e)
 
     def _cambio_circuito(self, circuito):
-        otro = circuito == OTRO
-        self.lb_otro.setVisible(otro)
-        self.ed_otro.setVisible(otro)
-        for k, (lb, e) in self.ed_nom.items():
-            visible = k in COMPONENTES[circuito]
-            lb.setVisible(visible)
-            e.setVisible(visible)
-        if circuito in imp.MODELOS:                 # el ajuste por defecto es el del circuito
+        if circuito in imp.MODELOS and hasattr(self, 'cb_ajuste'):   # el ajuste por defecto: el del circuito
             self.cb_ajuste.setCurrentText(circuito)
-        self._actualizar_destino()
 
     def _cambio_variable(self, i):
         """Como interfaz_lcr.py: valores típicos al cambiar de variable."""
@@ -371,49 +334,13 @@ class PestanaLCR(QtWidgets.QWidget):
                     promedios=self.sp_aver.value(), retardo_ms=leer_numero(self.ed_retardo.text(), 0.0))
 
     def _circuito(self):
-        """(nombre del circuito, {componente: valor nominal}). Lanza ValueError si falta algo."""
-        circuito = self.cb_circuito.currentText()
-        if circuito == OTRO:
-            circuito = self.ed_otro.text().strip()
-            if not circuito:
-                raise ValueError('Escribe el nombre del circuito.')
-        nominales = {}
-        for k in COMPONENTES[self.cb_circuito.currentText()]:
-            texto = self.ed_nom[k][1].text()
-            if self.cb_circuito.currentText() == OTRO and not texto.strip():
-                continue                            # en «Otro» los valores son opcionales
-            try:
-                nominales[k] = leer_numero(texto)
-            except ValueError as e:
-                raise ValueError(f'{k} nominal: {e}') from None
-        return circuito, nominales
+        return self.grupo_circuito.circuito()
 
-    # ==========================================================================
-    # DESTINO DE LOS DATOS
-    # ==========================================================================
     def carpeta(self):
-        return config.carpeta_instrumento(self.cfg, CLAVE)
+        return self.grupo_circuito.carpeta()
 
-    def _actualizar_destino(self, *_):
-        carpeta = self.carpeta()
-        try:
-            circuito, nominales = self._circuito()
-            base = nombres.ruta_medida(carpeta, circuito, nominales, crear=False)
-            texto = f'Se guardará en:<br><b>{base}.csv</b>'
-        except ValueError as e:
-            texto = f'Se guardará en {carpeta}<br><span style="color:#a15c00">{e}</span>'
-        if not self.cfg.get('carpeta_datos') and not config.buscar_carpeta_tfg():
-            texto += ('<br><span style="color:#a15c00">No se encuentra la carpeta TFG del pendrive: '
-                      'se usa Documentos.</span>')
-        self.lb_destino.setText(texto)
-
-    def _abrir_carpeta(self):
-        try:
-            circuito, _ = self._circuito()
-            d = os.path.join(self.carpeta(), nombres.limpiar(circuito))
-        except ValueError:
-            d = self.carpeta()
-        abrir_en_explorador(d if os.path.isdir(d) else self.carpeta())
+    def _actualizar_destino(self):
+        self.grupo_circuito.actualizar_destino()
 
     def actualizar_config(self):
         """Tras guardar los Ajustes (puede haber cambiado la carpeta de datos)."""
@@ -503,7 +430,7 @@ class PestanaLCR(QtWidgets.QWidget):
             d = inst.dut
             meta['Componente simulado'] = f'{d.tipo} R={d.R:g} C={d.C:g} L={d.L:g}'
         try:
-            base = nombres.ruta_medida(self.carpeta(), circuito, nominales)
+            base = self.grupo_circuito.nueva_ruta()
             self.fichero = FicheroMedida(base, meta)
         except OSError as e:
             QMessageBox.critical(self, 'No se puede guardar',

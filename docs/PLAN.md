@@ -30,6 +30,8 @@
   - [x] Pestaña con lo de `interfaz_lcr.py` (barrido en frecuencia o nivel, medida puntual, corrección, ajuste), iniciar/pausar/parar, gráfica en vivo, CSV punto a punto con metadatos, `_parametros.txt`, Excel y PNG. Carpetas por circuito en el pendrive. Mismos comandos que el original (comprobado por test). 173 tests.
   - [ ] Prueba del usuario: [`docs/FASE3_PRUEBAS.md`](FASE3_PRUEBAS.md).
 - [ ] **Fase 4**: pestaña de medida del Lock-in.
+  - [x] Pestaña con lo de `medir_lockin.py` (mismos comandos, esperas y orden; mismo CSV carácter a carácter y mismas claves del `_parametros.txt`, comprobado por test), iniciar/pausar/parar, gráficas en vivo, CSV punto a punto, carpetas por circuito en `TFG\Lock IN`. La conexión queda abierta entre barridos: cada barrido envía `OUTX`/`*IDN?` al empezar y `LOCL 0` al acabar, como al abrir/cerrar en el script. 189 tests.
+  - [ ] Prueba del usuario: [`docs/FASE4_PRUEBAS.md`](FASE4_PRUEBAS.md).
 - [ ] **Fase 5**: pestaña de Análisis, con tests de regresión frente a los scripts antiguos.
 - [ ] **Fase 6**: PyInstaller `--onedir`, Inno Setup, GitHub Actions y prueba en Windows Sandbox.
 - [ ] **Fase 7**: guía de uso e instalación para el laboratorio; publicación en GitHub Releases.

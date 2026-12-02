@@ -143,6 +143,20 @@ class SR830:
     def q(self, cmd):
         return self.canal.consultar(cmd).strip()
 
+    # ------------------------------------------------------------------ sesión de un barrido
+    def sesion(self):
+        """Lo que hace medir_lockin.py al abrir el SR830 al principio de cada barrido: OUTX y *IDN?.
+        (En la app la conexión sigue abierta entre barridos; así el aparato recibe lo mismo.)"""
+        self.w('OUTX 0' if visa.es_serie(self.recurso) else 'OUTX 1')
+        self.idn = self.q('*IDN?')
+
+    def local(self):
+        """Lo que hace medir_lockin.py al acabar cada barrido: LOCL 0 (panel frontal), sin errores."""
+        try:
+            self.w('LOCL 0')
+        except Exception:
+            pass
+
     # ------------------------------------------------------------------ alto nivel
     def preparar(self, amplitud, pendiente=24):
         """Referencia interna, entrada A a tierra, pendiente, filtro síncrono y amplitud del Sine Out."""
@@ -226,6 +240,12 @@ class SR830Simulado:
     def _comprobar(self):
         if not self.abierto:
             raise ErrorInstrumento('El SR830 simulado está cerrado.')
+
+    def sesion(self):
+        self._comprobar()
+
+    def local(self):
+        pass
 
     def preparar(self, amplitud, pendiente=24):
         self._comprobar()

@@ -10,6 +10,7 @@ from .gestor import NOMBRES, GestorInstrumentos
 from .pestana_ajustes import PestanaAjustes
 from .pestana_conexion import PestanaConexion
 from .pestana_lcr import PestanaLCR
+from .pestana_lockin import PestanaLockin
 
 log = logging.getLogger(__name__)
 QMessageBox = QtWidgets.QMessageBox
@@ -39,9 +40,10 @@ class Ventana(QtWidgets.QMainWindow):
         self.pestanas = QtWidgets.QTabWidget()
         self.conexion = PestanaConexion(self.gestor, cfg, self.recordar)
         self.ajustes = PestanaAjustes(cfg)
+        self.medida_lockin = PestanaLockin(self.gestor, cfg)
         self.medida_lcr = PestanaLCR(self.gestor, cfg)
         self.pestanas.addTab(self.conexion, 'Conexión')
-        self.pestanas.addTab(PestanaPendiente('Medida con el Lock-in SR830', 'Fase 4'), 'Medida Lock-in')
+        self.pestanas.addTab(self.medida_lockin, 'Medida Lock-in')
         self.pestanas.addTab(self.medida_lcr, 'Medida LCR')
         self.pestanas.addTab(PestanaPendiente('Análisis de los CSV', 'Fase 5'), 'Análisis')
         self.pestanas.addTab(self.ajustes, 'Ajustes')
@@ -93,6 +95,7 @@ class Ventana(QtWidgets.QMainWindow):
 
     def _ajustes_guardados(self):
         self.conexion.aplicar_config()
+        self.medida_lockin.actualizar_config()
         self.medida_lcr.actualizar_config()
         self.statusBar().showMessage(f'Ajustes guardados. Datos en {config.carpeta_datos(self.cfg)}', 8000)
 
@@ -111,6 +114,7 @@ class Ventana(QtWidgets.QMainWindow):
             if r == QMessageBox.Cancel or (r == QMessageBox.Yes and not self.ajustes.guardar()):
                 ev.ignore()
                 return
-        self.medida_lcr.detener_y_esperar()       # termina el punto en curso y cierra el CSV
+        self.medida_lockin.detener_y_esperar()    # termina el punto en curso y cierra el CSV
+        self.medida_lcr.detener_y_esperar()
         self.gestor.cerrar_todo()
         ev.accept()

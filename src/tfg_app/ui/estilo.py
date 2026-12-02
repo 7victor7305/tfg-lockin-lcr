@@ -28,6 +28,7 @@ QPushButton#principal { background: #1f6feb; color: white; border: 1px solid #1a
 QPushButton#principal:hover { background: #1a5fcc; }
 QPushButton#principal:disabled { background: #9db8e6; }
 QPushButton#peligro { background: #fdecea; border: 1px solid #e5a29b; color: #a12b1f; }
+QPushButton#peligro:disabled { background: #f4f5f7; border: 1px solid #d5dae0; color: #9aa3ad; }
 QLineEdit, QComboBox { padding: 3px 6px; border: 1px solid #c8ced6; border-radius: 4px; background: white; }
 QLineEdit:disabled, QComboBox:disabled { background: #f1f3f5; color: #8a93a0; }
 QListWidget, QPlainTextEdit { border: 1px solid #c8ced6; border-radius: 4px; background: white; }
