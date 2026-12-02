@@ -76,3 +76,17 @@ español.
 3. **Antivirus del laboratorio:** los .exe sin firmar de PyInstaller a veces los marca SmartScreen
    («Windows protegió su PC» → «Más información» → «Ejecutar de todas formas»). Se ha desactivado UPX
    para reducir los falsos positivos.
+
+## Publicar una versión (web de descarga)
+
+Web: **https://7victor7305.github.io/tfg-lockin-lcr/** (carpeta `web/`, la publica
+`.github/workflows/web.yml`). La página lee las versiones con la API de GitHub y su botón apunta a
+`releases/latest/download/Instalar_TFG_Lockin_LCR.exe`, así que no hay que tocarla al sacar una versión.
+
+Para publicar la versión X.Y.Z: subir `__version__` en `src/tfg_app/__init__.py`, hacer commit y
+
+    git tag vX.Y.Z
+    git push origin vX.Y.Z
+
+GitHub Actions construye, prueba y crea la *Release* con `Instalar_TFG_Lockin_LCR.exe` y
+`TFG_Lockin_LCR_portatil.zip`; a partir de ese momento la web descarga esa versión.

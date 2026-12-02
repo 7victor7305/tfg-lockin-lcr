@@ -51,6 +51,10 @@ jobs:
         run: |
           $v = (Select-String -Path src/tfg_app/__init__.py -Pattern "__version__ = '(.+)'").Matches[0].Groups[1].Value
           Compress-Archive -Path salida/dist/TFG_Lockin_LCR -DestinationPath "salida/TFG_Lockin_LCR_${v}_portatil.zip"
+          # copias con nombre fijo: la web enlaza a .../releases/latest/download/<nombre fijo>
+          New-Item -ItemType Directory -Force salida/fijos | Out-Null
+          Copy-Item "salida/Instalar_TFG_Lockin_LCR_${v}.exe" salida/fijos/Instalar_TFG_Lockin_LCR.exe
+          Copy-Item "salida/TFG_Lockin_LCR_${v}_portatil.zip" salida/fijos/TFG_Lockin_LCR_portatil.zip
 
       - uses: actions/upload-artifact@v4
         with:
@@ -65,7 +69,11 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          name: TFG Lock-in y LCR ${{ github.ref_name }}
           files: |
-            salida/Instalar_TFG_Lockin_LCR_*.exe
-            salida/TFG_Lockin_LCR_*_portatil.zip
+            salida/fijos/Instalar_TFG_Lockin_LCR.exe
+            salida/fijos/TFG_Lockin_LCR_portatil.zip
+          body: |
+            **Instalar:** descarga `Instalar_TFG_Lockin_LCR.exe` y ábrelo (sin Python ni permisos de administrador).
+            Web de descarga: https://7victor7305.github.io/tfg-lockin-lcr/
           generate_release_notes: true

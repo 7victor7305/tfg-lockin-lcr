@@ -16,8 +16,10 @@ y medidas RLC». Tutor: Carlos Sabater Piqueres.
 
 ## Instalar
 
-Descarga `Instalar_TFG_Lockin_LCR_<versión>.exe` (pestaña *Actions* → última ejecución de
-«Construir el .exe» → *Artifacts*) y ejecútalo: no necesita Python ni permisos de administrador.
+**Web de descarga: https://7victor7305.github.io/tfg-lockin-lcr/** (o la última
+[Release](https://github.com/7victor7305/tfg-lockin-lcr/releases/latest)).
+
+Descarga `Instalar_TFG_Lockin_LCR.exe` y ejecútalo: no necesita Python ni permisos de administrador.
 Crea los accesos del menú Inicio y del escritorio y se desinstala desde «Aplicaciones» de Windows.
 Para comprobar que funciona sin instrumentos: `TFG_Lockin_LCR.exe --autoprueba` (deja un informe en el
 Escritorio). Detalles en [`docs/FASE6_EMPAQUETADO.md`](docs/FASE6_EMPAQUETADO.md).

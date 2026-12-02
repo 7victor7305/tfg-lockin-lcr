@@ -1,0 +1,35 @@
+# Publica la web de descarga (carpeta web/) en GitHub Pages:
+#   https://7victor7305.github.io/tfg-lockin-lcr/
+# La página lee las versiones publicadas con la API de GitHub, así que no hay que tocarla al sacar
+# una versión nueva: solo cuando cambie su contenido.
+name: Web de descarga
+
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', '.github/workflows/web.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: despliegue
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TFG Lock-in y LCR · Descarga</title>
+<meta name="description" content="Programa para Windows que reúne las medidas con el Lock-in SR830 y el medidor LCR IET 7600 Plus y el análisis de los CSV (TFG de Física, Universidad de Alicante).">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root {
+    --fondo: #f3f5f8; --tarjeta: #ffffff; --texto: #1c2430; --suave: #5b6470; --borde: #d5dae0;
+    --azul: #1f6feb; --azul-osc: #1a5fcc; --titulo: #1f4e79; --aviso-fondo: #fff6dd; --aviso-borde: #e8c76a;
+    --aviso-texto: #6b4e00; --codigo: #eef1f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fondo: #12161c; --tarjeta: #1b212a; --texto: #e3e8ef; --suave: #9aa5b3; --borde: #2e3743;
+      --azul: #3b82f6; --azul-osc: #2f6fdc; --titulo: #8cb8e8; --aviso-fondo: #2e2610; --aviso-borde: #7a6420;
+      --aviso-texto: #f0d68a; --codigo: #252d38;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fondo: #12161c; --tarjeta: #1b212a; --texto: #e3e8ef; --suave: #9aa5b3; --borde: #2e3743;
+    --azul: #3b82f6; --azul-osc: #2f6fdc; --titulo: #8cb8e8; --aviso-fondo: #2e2610; --aviso-borde: #7a6420;
+    --aviso-texto: #f0d68a; --codigo: #252d38;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto);
+         font: 16px/1.55 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 16px 48px; }
+  header { display: flex; gap: 20px; align-items: center; margin-bottom: 28px; }
+  header img { width: 84px; height: 84px; flex: none; }
+  h1 { margin: 0; font-size: 1.9rem; line-height: 1.2; color: var(--titulo); }
+  header p { margin: 6px 0 0; color: var(--suave); }
+  h2 { color: var(--titulo); font-size: 1.25rem; margin: 0 0 12px; }
+  section { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px;
+            padding: 22px 24px; margin-bottom: 18px; }
+  .descarga { text-align: center; padding: 30px 24px; }
+  .boton { display: inline-block; background: var(--azul); color: #fff; text-decoration: none;
+           font-weight: 600; font-size: 1.1rem; padding: 14px 28px; border-radius: 10px; }
+  .boton:hover { background: var(--azul-osc); }
+  .secundario { display: inline-block; margin-top: 14px; color: var(--azul); }
+  .meta { color: var(--suave); font-size: .92rem; margin-top: 12px; min-height: 1.4em; }
+  ol, ul { margin: 0; padding-left: 1.3em; }
+  li { margin: 6px 0; }
+  code { background: var(--codigo); padding: 1px 6px; border-radius: 5px; font-family: Consolas, monospace;
+         font-size: .92em; word-break: break-all; }
+  .aviso { background: var(--aviso-fondo); border: 1px solid var(--aviso-borde); color: var(--aviso-texto);
+           border-radius: 10px; padding: 12px 16px; margin-top: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+  th { color: var(--suave); font-weight: 600; }
+  .tabla { overflow-x: auto; }
+  .versiones li { margin: 10px 0; }
+  .versiones .fecha { color: var(--suave); font-size: .9rem; }
+  a { color: var(--azul); }
+  footer { color: var(--suave); font-size: .9rem; text-align: center; margin-top: 28px; }
+  @media (max-width: 560px) {
+    header { flex-direction: column; text-align: center; gap: 12px; }
+    h1 { font-size: 1.55rem; }
+    section { padding: 18px 16px; }
+    .boton { display: block; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icono.png" alt="" width="84" height="84">
+    <div>
+      <h1>TFG Lock-in y LCR</h1>
+      <p>Medidas con el amplificador Lock-in <b>SR830</b> y el medidor LCR <b>IET 7600 Plus</b>, y
+        análisis de los barridos de impedancia, en un solo programa para Windows.</p>
+    </div>
+  </header>
+
+  <section class="descarga">
+    <a class="boton" id="enlace-instalador"
+       href="https://github.com/7victor7305/tfg-lockin-lcr/releases/latest/download/Instalar_TFG_Lockin_LCR.exe">
+      Descargar el instalador para Windows</a>
+    <div class="meta" id="version">Última versión publicada</div>
+    <a class="secundario" id="enlace-portatil"
+       href="https://github.com/7victor7305/tfg-lockin-lcr/releases/latest/download/TFG_Lockin_LCR_portatil.zip">
+      Versión portátil (.zip, sin instalar)</a>
+  </section>
+
+  <section>
+    <h2>Instalar</h2>
+    <ol>
+      <li>Descarga el instalador y ábrelo. <b>No hace falta Python ni permisos de administrador</b>: se
+        instala para tu usuario.</li>
+      <li>Si Windows avisa con «Windows protegió su PC», pulsa <b>Más información</b> y después
+        <b>Ejecutar de todas formas</b> (el programa no está firmado digitalmente).</li>
+      <li>Ábrelo desde el acceso del escritorio o del menú Inicio: «TFG Lock-in y LCR».</li>
+    </ol>
+    <p>Para actualizar, instala la versión nueva encima: se conservan las medidas y la configuración.
+      Se desinstala desde <b>Configuración → Aplicaciones</b> de Windows.</p>
+  </section>
+
+  <section>
+    <h2>Drivers de los instrumentos</h2>
+    <p>Van aparte, porque son de National Instruments y dependen del adaptador:</p>
+    <div class="tabla">
+      <table>
+        <tr><th>Conexión</th><th>Qué instalar</th></tr>
+        <tr><td>GPIB (NI GPIB-USB-HS)</td>
+          <td><a href="https://www.ni.com/es/support/downloads/drivers/download.ni-488-2.html">NI-488.2</a>
+            (NI-VISA es opcional)</td></tr>
+        <tr><td>RS-232 / USB-serie</td><td>Solo el driver del adaptador USB-serie, si lo necesita</td></tr>
+        <tr><td>Sin instrumentos</td><td>Nada: cada instrumento tiene un modo simulado</td></tr>
+      </table>
+    </div>
+    <div class="aviso">La pestaña <b>Conexión</b> dice qué drivers encuentra y, si falta alguno, qué hay que instalar.</div>
+  </section>
+
+  <section>
+    <h2>Qué hace</h2>
+    <ul>
+      <li><b>Medida Lock-in</b> y <b>Medida LCR</b>: barridos con gráfica en vivo, pausa y parada. Los datos
+        se guardan punto a punto (no se pierden si falla la comunicación).</li>
+      <li>Las medidas van a la carpeta <code>TFG</code> del pendrive, una carpeta por circuito:
+        <code>TFG\LCR meter\RC-serie\RC-serie_R1k_C100n.csv</code>. Si el pendrive no está, van a
+        <code>Documentos\TFG_datos</code>.</li>
+      <li><b>Análisis</b>: ajuste R, RC y RLC, Bode, Nyquist y residuos. Lee los CSV del 7600, del Lock-in y
+        cualquier tabla, compara varias medidas y exporta las figuras a PNG o PDF.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Comprobar que funciona (sin instrumentos)</h2>
+    <p>Abre una consola en la carpeta del programa y ejecuta:</p>
+    <p><code>TFG_Lockin_LCR.exe --autoprueba</code></p>
+    <p>Hace un barrido simulado con cada instrumento, un análisis y una exportación, y deja el informe
+      <code>TFG_autoprueba.txt</code> en el Escritorio. La carpeta del programa es
+      <code>%LOCALAPPDATA%\Programs\TFG_Lockin_LCR</code>. Si algo falla durante el uso, el detalle queda en
+      <code>%APPDATA%\TFG_Lockin_LCR\registro.log</code>.</p>
+  </section>
+
+  <section>
+    <h2>Versiones</h2>
+    <ul class="versiones" id="versiones"><li class="fecha">Cargando…</li></ul>
+  </section>
+
+  <footer>
+    Trabajo Fin de Grado en Física · Universidad de Alicante<br>
+    «Estudio del transporte electrónico en películas delgadas mediante espectroscopía Lock-in y medidas RLC»<br>
+    <a href="https://github.com/7victor7305/tfg-lockin-lcr">Código fuente</a>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var API = 'https://api.github.com/repos/7victor7305/tfg-lockin-lcr/releases';
+  var lista = document.getElementById('versiones');
+  var version = document.getElementById('version');
+
+  function fecha(iso) {
+    try { return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); }
+    catch (e) { return iso.slice(0, 10); }
+  }
+  function mb(bytes) { return (bytes / 1048576).toFixed(0) + ' MB'; }
+  function texto(t) { var s = document.createElement('span'); s.textContent = t; return s; }
+
+  fetch(API, { headers: { 'Accept': 'application/vnd.github+json' } })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (releases) {
+      releases = releases.filter(function (r) { return !r.draft; });
+      lista.innerHTML = '';
+      if (!releases.length) {
+        version.textContent = 'Todavía no hay ninguna versión publicada.';
+        lista.appendChild(texto('Todavía no hay versiones.'));
+        return;
+      }
+      var ultima = releases[0];
+      var inst = (ultima.assets || []).filter(function (a) { return a.name === 'Instalar_TFG_Lockin_LCR.exe'; })[0];
+      version.textContent = 'Versión ' + ultima.tag_name.replace(/^v/, '') + ' · ' + fecha(ultima.published_at)
+        + (inst ? ' · ' + mb(inst.size) : '') + ' · Windows 10 y 11 (64 bits)';
+      releases.slice(0, 10).forEach(function (r) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = r.html_url;
+        a.textContent = r.name || r.tag_name;
+        li.appendChild(a);
+        var f = texto(' · ' + fecha(r.published_at));
+        f.className = 'fecha';
+        li.appendChild(f);
+        lista.appendChild(li);
+      });
+    })
+    .catch(function () {
+      version.textContent = 'Windows 10 y 11 (64 bits)';
+      lista.innerHTML = '';
+      var a = document.createElement('a');
+      a.href = 'https://github.com/7victor7305/tfg-lockin-lcr/releases';
+      a.textContent = 'Ver todas las versiones en GitHub';
+      var li = document.createElement('li');
+      li.appendChild(a);
+      lista.appendChild(li);
+    });
+})();
+</script>
+</body>
+</html>
