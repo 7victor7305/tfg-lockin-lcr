@@ -1,9 +1,10 @@
-# Dependencias de la aplicación (las versiones exactas se fijarán en la Fase 6, al empaquetar).
-PySide6>=6.7
+# Dependencias de la aplicación. Las versiones exactas con las que se construye el .exe están en
+# requirements-build.txt.
+PySide6-Essentials>=6.7   # solo QtCore/QtGui/QtWidgets (el paquete «PySide6» arrastra WebEngine, +300 MB)
 numpy>=2.0
 scipy>=1.11            # ajustes por mínimos cuadrados y funciones elípticas (electrodos interdigitados)
 matplotlib>=3.8
-openpyxl>=3.1          # exportación a Excel (sin pandas, para que el .exe pese menos)
+openpyxl>=3.1          # Excel (sin pandas, para que el .exe pese menos)
 pyvisa>=1.13
 pyvisa-py>=0.7         # respaldo para RS-232 / USB-serie si no hay NI-VISA
 pyserial>=3.5

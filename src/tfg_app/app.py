@@ -50,6 +50,20 @@ def _excepthook(tipo, valor, tb):
 
 
 def main(argv=None):
+    argv = list(sys.argv if argv is None else argv)
+    if '--version' in argv:
+        print(f'{NOMBRE_APP} {__version__}')
+        return 0
+    autoprueba = None
+    if '--autoprueba' in argv:
+        # informe en la ruta que siga a --autoprueba (o en el Escritorio); configuración temporal
+        # para no tocar la del usuario
+        import tempfile
+        from . import autoprueba as modulo
+        i = argv.index('--autoprueba')
+        autoprueba = argv[i + 1] if i + 1 < len(argv) and not argv[i + 1].startswith('-') \
+            else modulo.ruta_por_defecto()
+        os.environ['TFG_APP_CONFIG_DIR'] = tempfile.mkdtemp(prefix='tfg_autoprueba_')
     preparar_registro()
     log.info('Inicio de %s v%s (Python %s)', NOMBRE_APP, __version__, sys.version.split()[0])
     from PySide6 import QtWidgets
@@ -58,15 +72,29 @@ def main(argv=None):
     from .ui.ventana import Ventana
 
     sys.excepthook = _excepthook
-    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication(sys.argv if argv is None else argv)
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication(argv)
     app.setApplicationName(NOMBRE_APP)
     app.setApplicationVersion(__version__)
+    icono = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'recursos', 'icono.ico')
+    if os.path.exists(icono):
+        from PySide6 import QtGui
+        app.setWindowIcon(QtGui.QIcon(icono))
     aplicar_tema(app)
     cfg, aviso = config.cargar()
     if aviso:
         log.warning(aviso)
     ventana = Ventana(cfg, aviso)
     ventana.show()
+    if autoprueba:
+        from PySide6 import QtCore
+        from . import autoprueba as modulo
+
+        def probar():
+            codigo_prueba = modulo.ejecutar(ventana, autoprueba)
+            ventana.close()
+            app.exit(codigo_prueba)
+
+        QtCore.QTimer.singleShot(1500, probar)
     codigo = app.exec()
     log.info('Fin (código %s)', codigo)
     return codigo

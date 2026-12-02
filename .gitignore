@@ -9,6 +9,7 @@ venv/
 build/
 dist/
 empaquetado/salida/
+salida/
 *.exe
 
 # Datos de medidas generados al probar (los de referencia van en pruebas/datos_referencia)

@@ -1,0 +1,13 @@
+# Versiones exactas para construir el .exe (entorno limpio, Python 3.11 de python.org).
+# Son las mismas con las que se han pasado los tests en desarrollo.
+PySide6-Essentials==6.12.1
+numpy==2.4.6
+scipy==1.17.1
+matplotlib==3.11.2
+openpyxl==3.1.5
+PyVISA==1.16.2
+PyVISA-py==0.8.1
+pyserial==3.5
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.10
+pytest==9.2.0

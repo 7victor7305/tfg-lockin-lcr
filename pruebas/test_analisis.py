@@ -116,7 +116,7 @@ CIRCUITOS = ['RC serie', 'RC paralelo', 'RLC serie', 'RLC paralelo', 'R', 'Sin a
 
 
 def test_hay_ficheros(ficheros):
-    assert len(ficheros) >= 6
+    assert len(ficheros) >= 4          # en GitHub solo están los generados aquí
 
 
 @pytest.mark.parametrize('circuito', CIRCUITOS)

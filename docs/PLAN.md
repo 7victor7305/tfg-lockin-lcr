@@ -36,4 +36,6 @@
   - [x] «Un barrido» (cálculos, gráficas y CSV de resultados idénticos a `analizar_csv_7600.py` con todas las medidas del pendrive, las de la app y el formato del 7600), «Comparar medidas» (superponer y exportar PNG/PDF/SVG) y «Electrodos interdigitados» (`modelos.py` del hub; `unidades.py` incluido). Botón «Analizar esta medida» en las pestañas de medida. 211 tests.
   - [ ] Prueba del usuario: [`docs/FASE5_PRUEBAS.md`](FASE5_PRUEBAS.md). Falta un CSV real del pendrive del 7600.
 - [ ] **Fase 6**: PyInstaller `--onedir`, Inno Setup, GitHub Actions y prueba en Windows Sandbox.
+  - [x] `.spec` versionado, entorno limpio con versiones fijadas (`requirements-build.txt`, PySide6-Essentials), autoprueba del .exe (`--autoprueba`), instalador por usuario con accesos y desinstalador, flujo de GitHub Actions (tests + .exe + autoprueba + instalador + .zip; Release con etiquetas). Evaluación de pyvisa-py en [`FASE6_EMPAQUETADO.md`](FASE6_EMPAQUETADO.md).
+  - [ ] Prueba en Windows Sandbox (activado; falta reiniciar el PC) y en el PC del laboratorio.
 - [ ] **Fase 7**: guía de uso e instalación para el laboratorio; publicación en GitHub Releases.

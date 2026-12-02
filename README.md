@@ -14,6 +14,14 @@ y medidas RLC». Tutor: Carlos Sabater Piqueres.
 > El plan por fases está en [`docs/PLAN.md`](docs/PLAN.md) y el inventario del código de partida
 > en [`docs/INVENTARIO.md`](docs/INVENTARIO.md).
 
+## Instalar
+
+Descarga `Instalar_TFG_Lockin_LCR_<versión>.exe` (pestaña *Actions* → última ejecución de
+«Construir el .exe» → *Artifacts*) y ejecútalo: no necesita Python ni permisos de administrador.
+Crea los accesos del menú Inicio y del escritorio y se desinstala desde «Aplicaciones» de Windows.
+Para comprobar que funciona sin instrumentos: `TFG_Lockin_LCR.exe --autoprueba` (deja un informe en el
+Escritorio). Detalles en [`docs/FASE6_EMPAQUETADO.md`](docs/FASE6_EMPAQUETADO.md).
+
 ## Estructura
 
 ```
@@ -40,6 +48,10 @@ pip install -r requirements.txt -r requirements-dev.txt
 El entorno virtual se crea **fuera** del pendrive (es más rápido y no depende de la letra de unidad).
 
 Para abrir la app desde el código: `Abrir app (desarrollo).bat`. Tests: `python -m pytest pruebas`.
+
+Construir el .exe y el instalador en este PC: `empaquetado\construir.bat` (entorno limpio con
+`requirements-build.txt`; necesita Inno Setup 6). Probarlo en Windows Sandbox:
+`python empaquetado\probar_en_sandbox.py`.
 
 ## Drivers de los instrumentos
 
