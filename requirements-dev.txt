@@ -1,3 +1,4 @@
 # Solo para desarrollar, probar y empaquetar (no van dentro del .exe).
 pytest>=8
 pyinstaller>=6.6
+vermin>=1.6            # comprueba que src/ y los scripts de prueba funcionan con Python 3.9 (PC del laboratorio)

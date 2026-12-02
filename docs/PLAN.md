@@ -20,6 +20,8 @@
 
 - [x] **Fase 0**: inventario, plan, estructura del proyecto y git.
 - [ ] **Fase 1**: drivers del SR830 y del 7600 Plus (real y simulado, misma interfaz) y scripts de prueba por consola. *Prueba en el laboratorio: conexión real.*
+  - [x] Drivers, simuladores, detección de backends y errores claros (99 tests; los comandos, atributos y pausas coinciden con los scripts originales).
+  - [ ] Prueba con los instrumentos reales: [`docs/FASE1_PRUEBAS.md`](FASE1_PRUEBAS.md).
 - [ ] **Fase 2**: esqueleto de la app; pestañas Conexión y Ajustes.
 - [ ] **Fase 3**: pestaña de medida del LCR.
 - [ ] **Fase 4**: pestaña de medida del Lock-in.

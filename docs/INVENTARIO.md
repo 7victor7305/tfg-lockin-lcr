@@ -151,6 +151,8 @@ un .exe. La Bibliografía queda fuera.
 | 6 | `LCR7600.medir` | La lectura depende de una espera estimada antes de `FETC?` (puede devolver la anterior) | Sin cambios (documentado en el LEEME original) |
 | 7 | `analizar_csv_7600.py`, `usb7600.py` | Dos copias distintas en `Lock IN` y `LCR meter` | Se unifican (la de `Lock IN` es la más completa) |
 | 8 | Medida del 1-dic (RC paralelo, Rs = 10 MΩ) | θ < −90° y Z' negativa: la Cp de 25 pF parece baja (los scripts antiguos estimaban unos 115 pF con el cable) | Física del montaje, no del código: comentarlo con el tutor |
+| 10 | `listar_recursos` / `SR830` (pyvisa por defecto) | `pyvisa.ResourceManager()` no falla si falta NI-VISA: se pasa en silencio a pyvisa-py (encontrado en la Fase 1) | La app pide NI-VISA explícitamente (`@ivi`) y avisa si no está |
+| 11 | `interpretar_fetch` | Las respuestas separadas solo por espacios (`Z 1.5E3 Ohm P 0.5 rad`) pierden el secundario | Sin cambios: el 7600 separa con tabuladores (manual) |
 | 9 | `Bodev1.py`, `medir V e I.py` (no entran en la app) | `OATC` no existe (es `OFLT`); `SNAP? 1,2` devuelve X e Y, no R y θ | Solo informativo |
 
 ## Datos de referencia disponibles
