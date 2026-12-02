@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# PyInstaller / instalador
+build/
+dist/
+empaquetado/salida/
+*.exe
+
+# Datos de medidas generados al probar (los de referencia van en pruebas/datos_referencia)
+TFG_datos/
+*.log
+
+# Editores y sistema
+.vscode/
+.idea/
+.spyproject/
+Thumbs.db
+desktop.ini
