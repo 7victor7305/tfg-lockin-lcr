@@ -175,6 +175,46 @@ def leyenda(ax, handles=None, labels=None, fontsize=7.5):
                      borderpad=0.35, labelspacing=0.25, handlelength=1.4, handletextpad=0.4)
 
 
+def leyenda_figura(fig, handles, labels, fontsize=9):
+    """Una sola leyenda para toda la figura, al pie, cuando se repite en todos los paneles."""
+    if not handles:
+        return None
+    return fig.legend(handles, labels, loc='outside lower center', ncol=len(handles), fontsize=fontsize,
+                      frameon=False, handletextpad=0.4, columnspacing=1.8)
+
+
+# ==============================================================================
+# GUARDADO (analisis.guardar de los scripts; el Excel con openpyxl en vez de pandas)
+# ==============================================================================
+
+def guardar(cols, carpeta, prefijo, parametros=None, fig=None, ajuste_txt=None):
+    """Guarda CSV, Excel, PNG (si se pasa fig) y un .txt con los parámetros.
+    Devuelve la ruta base (sin extensión)."""
+    import os
+    from datetime import datetime
+
+    from ..medidas.fichero import guardar_excel
+    os.makedirs(carpeta, exist_ok=True)
+    base = os.path.join(carpeta, f'{prefijo}_{datetime.now():%Y%m%d_%H%M%S}')
+    claves = list(cols)
+    datos = np.column_stack([np.asarray(cols[k], dtype=float) for k in claves])
+    np.savetxt(base + '.csv', datos, delimiter=';', header=';'.join(claves), comments='',
+               fmt='%.8e', encoding='utf-8')
+    try:
+        guardar_excel(base + '.xlsx', cols, parametros, ajuste_txt)
+    except ImportError:
+        pass
+    with open(base + '_parametros.txt', 'w', encoding='utf-8') as fh:
+        fh.write(f'Fecha: {datetime.now():%Y-%m-%d %H:%M:%S}\n')
+        for k, v in (parametros or {}).items():
+            fh.write(f'{k}: {v}\n')
+        if ajuste_txt:
+            fh.write('\n' + ajuste_txt + '\n')
+    if fig is not None:
+        fig.savefig(base + '.png', dpi=150, bbox_inches='tight')
+    return base
+
+
 def figura_impedancia(f, Z, modelo=None, valores=None, titulo=''):
     from matplotlib.figure import Figure
     fig = Figure(figsize=(15, 5.2), layout='constrained')

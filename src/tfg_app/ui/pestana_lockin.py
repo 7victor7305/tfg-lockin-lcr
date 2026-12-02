@@ -46,6 +46,10 @@ ESQUEMAS = {
 }
 
 
+# modelo de analizar_csv_7600 para cada circuito (C sola = C con su ESR = RC serie), de medir_lockin.py
+MODELO_ANALISIS = {'R': 'R', 'C': 'RC serie', 'RC serie': 'RC serie', 'RC paralelo': 'RC paralelo'}
+
+
 def texto_sensibilidad(s):
     for fac, p in ((1, 'V'), (1e-3, 'mV'), (1e-6, 'µV'), (1e-9, 'nV')):
         if s >= fac * 0.999:
@@ -54,6 +58,8 @@ def texto_sensibilidad(s):
 
 
 class PestanaLockin(QtWidgets.QWidget):
+    analizar = QtCore.Signal(str, str, object)      # ruta del CSV, circuito para el análisis, nominales
+
     def __init__(self, gestor, cfg, parent=None):
         super().__init__(parent)
         self.gestor = gestor
@@ -65,6 +71,7 @@ class PestanaLockin(QtWidgets.QWidget):
         self.hilo = None
         self.fichero = None
         self.meta = {}
+        self.ultima = None             # (ruta, circuito, nominales) de la última medida guardada
         self.n_total = 0
         self.t_inicio = 0.0
         self._ultimo_dibujo = 0.0
@@ -215,6 +222,11 @@ class PestanaLockin(QtWidgets.QWidget):
         self.b_copia.clicked.connect(self.guardar_copia)
         hl.addWidget(self.lb_fichero, 1)
         hl.addWidget(self.b_copia)
+        self.b_analizar = QtWidgets.QPushButton('Analizar esta medida')
+        self.b_analizar.setToolTip('Abre la medida en la pestaña «Análisis» con su circuito y valores nominales')
+        self.b_analizar.setEnabled(False)
+        self.b_analizar.clicked.connect(self._pedir_analisis)
+        hl.addWidget(self.b_analizar)
         dl.addLayout(hl)
         lay.addWidget(der, 1)
 
@@ -374,6 +386,10 @@ class PestanaLockin(QtWidgets.QWidget):
         self.hilo.start()
         self._actualizar_botones()
 
+    def _pedir_analisis(self):
+        if self.ultima:
+            self.analizar.emit(*self.ultima)
+
     def _pausar(self, pausa):
         if self.hilo is not None:
             self.hilo.pausar(pausa)
@@ -438,6 +454,10 @@ class PestanaLockin(QtWidgets.QWidget):
             self._log_ahora(f'Guardado: {fichero.ruta_csv}')
             self.lb_fichero.setText(f'Guardado en {fichero.ruta_csv}')
             self.grupo_circuito.actualizar_destino()          # la siguiente será ..._2
+            if n:
+                self.ultima = (fichero.ruta_csv, MODELO_ANALISIS.get(self.tipo_circuito, 'Sin ajuste'),
+                               dict(self.nominales))
+                self.b_analizar.setEnabled(True)
         if motivo == 'error':
             self.log('ERROR: ' + mensaje)
             donde = f'\n\nLos {n} puntos medidos están guardados en\n{fichero.ruta_csv}' if fichero else ''

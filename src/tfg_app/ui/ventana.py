@@ -8,24 +8,13 @@ from .. import NOMBRE_APP, __version__, config
 from .comunes import Indicador
 from .gestor import NOMBRES, GestorInstrumentos
 from .pestana_ajustes import PestanaAjustes
+from .pestana_analisis import PestanaAnalisis
 from .pestana_conexion import PestanaConexion
 from .pestana_lcr import PestanaLCR
 from .pestana_lockin import PestanaLockin
 
 log = logging.getLogger(__name__)
 QMessageBox = QtWidgets.QMessageBox
-
-
-class PestanaPendiente(QtWidgets.QWidget):
-    """Marcador para las pestañas que se construirán en fases posteriores."""
-
-    def __init__(self, titulo, fase, parent=None):
-        super().__init__(parent)
-        lay = QtWidgets.QVBoxLayout(self)
-        lb = QtWidgets.QLabel(f'<h2>{titulo}</h2><p>Se construirá en la {fase}.</p>')
-        lb.setAlignment(QtCore.Qt.AlignCenter)
-        lb.setObjectName('nota')
-        lay.addWidget(lb)
 
 
 class Ventana(QtWidgets.QMainWindow):
@@ -42,10 +31,13 @@ class Ventana(QtWidgets.QMainWindow):
         self.ajustes = PestanaAjustes(cfg)
         self.medida_lockin = PestanaLockin(self.gestor, cfg)
         self.medida_lcr = PestanaLCR(self.gestor, cfg)
+        self.analisis = PestanaAnalisis(cfg)
+        self.medida_lockin.analizar.connect(self._analizar_medida)
+        self.medida_lcr.analizar.connect(self._analizar_medida)
         self.pestanas.addTab(self.conexion, 'Conexión')
         self.pestanas.addTab(self.medida_lockin, 'Medida Lock-in')
         self.pestanas.addTab(self.medida_lcr, 'Medida LCR')
-        self.pestanas.addTab(PestanaPendiente('Análisis de los CSV', 'Fase 5'), 'Análisis')
+        self.pestanas.addTab(self.analisis, 'Análisis')
         self.pestanas.addTab(self.ajustes, 'Ajustes')
         self.setCentralWidget(self.pestanas)
 
@@ -93,10 +85,16 @@ class Ventana(QtWidgets.QMainWindow):
         if not self.ajustes.hay_cambios():
             self.ajustes.cargar()
 
+    def _analizar_medida(self, ruta, circuito, nominales):
+        self.pestanas.setCurrentWidget(self.analisis)
+        if self.analisis.analizar_medida(ruta, circuito, nominales):
+            self.statusBar().showMessage(self.analisis.barrido.resumen(), 10000)
+
     def _ajustes_guardados(self):
         self.conexion.aplicar_config()
         self.medida_lockin.actualizar_config()
         self.medida_lcr.actualizar_config()
+        self.analisis.actualizar_config()
         self.statusBar().showMessage(f'Ajustes guardados. Datos en {config.carpeta_datos(self.cfg)}', 8000)
 
     # -------------------------------------------------------------- cierre

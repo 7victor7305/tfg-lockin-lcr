@@ -40,9 +40,12 @@ ETIQUETAS = [f'{nombre(c)}  ({c})' for c in CODIGOS]
 COMPONENTES = {'R': ('R',), 'RC serie': ('R', 'C'), 'RC paralelo': ('R', 'C'),
                'RLC serie': ('R', 'L', 'C'), 'RLC paralelo': ('R', 'L', 'C'), OTRO: ('R', 'L', 'C')}
 SIN_AJUSTE = 'Ninguno'
+CIRCUITOS_ANALISIS = ('R', 'RC serie', 'RC paralelo', 'RLC serie', 'RLC paralelo')
 
 
 class PestanaLCR(QtWidgets.QWidget):
+    analizar = QtCore.Signal(str, str, object)      # ruta del CSV, circuito para el análisis, nominales
+
     def __init__(self, gestor, cfg, parent=None):
         super().__init__(parent)
         self.gestor = gestor
@@ -54,6 +57,8 @@ class PestanaLCR(QtWidgets.QWidget):
         self.modo = ''                 # 'barrido', 'puntual' o 'correccion'
         self.fichero = None            # FicheroMedida del barrido en curso
         self.meta = {}                 # metadatos del último barrido (para «Guardar copia»)
+        self.ultima = None             # (ruta, circuito, nominales) de la última medida guardada
+        self.circuito_barrido = ('', {})
         self.n_total = 0
         self.t_inicio = 0.0
         self._ultimo_dibujo = 0.0
@@ -258,6 +263,11 @@ class PestanaLCR(QtWidgets.QWidget):
         self.b_copia.clicked.connect(self.guardar_copia)
         hl.addWidget(self.lb_fichero, 1)
         hl.addWidget(self.b_copia)
+        self.b_analizar = QtWidgets.QPushButton('Analizar esta medida')
+        self.b_analizar.setToolTip('Abre la medida en la pestaña «Análisis» con su circuito y valores nominales')
+        self.b_analizar.setEnabled(False)
+        self.b_analizar.clicked.connect(self._pedir_analisis)
+        hl.addWidget(self.b_analizar)
         dl.addLayout(hl)
         lay.addWidget(der, 1)
 
@@ -441,6 +451,7 @@ class PestanaLCR(QtWidgets.QWidget):
         self._recordar_formulario()
 
         self.meta = meta
+        self.circuito_barrido = (self.grupo_circuito.tipo(), nominales)
         self.medidas = []
         self.ajuste = None
         self.lb_ajuste.setText('')
@@ -473,6 +484,10 @@ class PestanaLCR(QtWidgets.QWidget):
         self.gestor.poner_ocupado(CLAVE, True)
         self.hilo.start()
         self._actualizar_botones()
+
+    def _pedir_analisis(self):
+        if self.ultima:
+            self.analizar.emit(*self.ultima)
 
     def _pausar(self, pausa):
         if self.hilo is not None and self.modo == 'barrido':
@@ -551,6 +566,10 @@ class PestanaLCR(QtWidgets.QWidget):
                             + (' / .xlsx / .png' if n else ''))
             self.lb_fichero.setText(f'Guardado en {fichero.ruta_csv}')
             self._actualizar_destino()                # la siguiente será ..._2
+            if n:
+                tipo, nom = self.circuito_barrido
+                self.ultima = (fichero.ruta_csv, tipo if tipo in CIRCUITOS_ANALISIS else 'Sin ajuste', nom)
+                self.b_analizar.setEnabled(True)
         if motivo == 'error':
             self.log('ERROR: ' + mensaje)
             donde = f'\n\nLos {n} puntos medidos están guardados en\n{fichero.ruta_csv}' if fichero else ''

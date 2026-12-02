@@ -50,6 +50,8 @@ POR_DEFECTO = {
         'precision': 'Media', 'rango': 'AUTO', 'promedios': 1, 'retardo_ms': '0',
         'variable': 'f', 'inicio': '20', 'fin': '1M', 'puntos': 41, 'log': True, 'ajuste': '',
     },
+    # pestaña «Análisis»: carpeta de resultados ('' = automática, junto a la medida)
+    'analisis': {'carpeta': '', 'escala_nyquist': 'puntos', 'magnitud': 'Cs'},
     # último formulario de la pestaña «Medida Lock-in» (valores por defecto = los de medir_lockin.py)
     'medida_lockin': {
         'circuito': 'RC serie', 'otro': '', 'R': '1k', 'C': '100n',

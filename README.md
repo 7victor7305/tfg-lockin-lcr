@@ -8,7 +8,7 @@ Trabajo Fin de Grado en Física — Universidad de Alicante.
 Título: «Estudio del transporte electrónico en películas delgadas mediante espectroscopía Lock-in
 y medidas RLC». Tutor: Carlos Sabater Piqueres.
 
-> **Estado:** en desarrollo (Fase 4: pestañas Conexión, Medida Lock-in, Medida LCR y Ajustes).
+> **Estado:** en desarrollo (Fase 5: las cinco pestañas hechas; falta empaquetar el .exe).
 > Las medidas se guardan en la carpeta TFG del pendrive: `TFG\LCR meter\<circuito>\<circuito>_<valores>.csv`
 > (y `TFG\Lock IN\...` para el Lock-in).
 > El plan por fases está en [`docs/PLAN.md`](docs/PLAN.md) y el inventario del código de partida
