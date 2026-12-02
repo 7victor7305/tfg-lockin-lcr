@@ -8,7 +8,7 @@ Trabajo Fin de Grado en Física — Universidad de Alicante.
 Título: «Estudio del transporte electrónico en películas delgadas mediante espectroscopía Lock-in
 y medidas RLC». Tutor: Carlos Sabater Piqueres.
 
-> **Estado:** en desarrollo (Fase 0 completada: inventario, plan y estructura).
+> **Estado:** en desarrollo (Fase 2: ventana con las pestañas Conexión y Ajustes).
 > El plan por fases está en [`docs/PLAN.md`](docs/PLAN.md) y el inventario del código de partida
 > en [`docs/INVENTARIO.md`](docs/INVENTARIO.md).
 
@@ -36,6 +36,8 @@ pip install -r requirements.txt -r requirements-dev.txt
 ```
 
 El entorno virtual se crea **fuera** del pendrive (es más rápido y no depende de la letra de unidad).
+
+Para abrir la app desde el código: `Abrir app (desarrollo).bat`. Tests: `python -m pytest pruebas`.
 
 ## Drivers de los instrumentos
 

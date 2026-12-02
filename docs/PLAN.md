@@ -23,6 +23,8 @@
   - [x] Drivers, simuladores, detección de backends y errores claros (99 tests; los comandos, atributos y pausas coinciden con los scripts originales).
   - [ ] Prueba con los instrumentos reales: [`docs/FASE1_PRUEBAS.md`](FASE1_PRUEBAS.md).
 - [ ] **Fase 2**: esqueleto de la app; pestañas Conexión y Ajustes.
+  - [x] Ventana con las cinco pestañas, Conexión (drivers, búsqueda, conexión real/simulada en segundo plano, estado e *IDN?) y Ajustes (carpeta de datos, instrumentos por defecto, `%APPDATA%\TFG_Lockin_LCR\config.json`). 142 tests.
+  - [ ] Prueba del usuario: [`docs/FASE2_PRUEBAS.md`](FASE2_PRUEBAS.md).
 - [ ] **Fase 3**: pestaña de medida del LCR.
 - [ ] **Fase 4**: pestaña de medida del Lock-in.
 - [ ] **Fase 5**: pestaña de Análisis, con tests de regresión frente a los scripts antiguos.
