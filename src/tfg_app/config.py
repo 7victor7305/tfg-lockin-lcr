@@ -58,6 +58,8 @@ POR_DEFECTO = {
         'f_inicio': '10', 'f_fin': '100k', 'puntos': '40', 'log': True, 'amplitud': '1',
         'Rs': '10M', 'Cp': '25', 'Rsrc': '50', 'fase': '0',
         'tau': '', 'ciclos': '10', 'pendiente': 24, 'promedios': '3', 'autorango': True, 'sensibilidad': 1.0,
+        # calibración THRU (circuito en corto): última calibración y si se aplica a las medidas
+        'calibracion': '', 'usar_calibracion': False,
     },
 }
 
