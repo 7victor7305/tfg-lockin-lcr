@@ -204,7 +204,7 @@ def test_pausa_y_parada(ventana, tmp_path):  # noqa: F811
     p.b_iniciar.click()
     esperar(lambda: len(p.filas) >= 2, 30)
     p.b_pausa.click()
-    QtCore_esperar_ms(600)
+    esperar(lambda: "En pausa" in p.registro.toPlainText(), 30)   # el punto en curso ya ha terminado
     n = len(p.filas)
     QtCore_esperar_ms(600)
     assert len(p.filas) == n
