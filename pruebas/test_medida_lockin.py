@@ -43,6 +43,16 @@ def _solo_instrumento(grabacion):
     return [r for r in grabacion if r[0] not in SIN_CONEXION]
 
 
+def _sin_slvl(grabacion):
+    """La app añade una sola consulta SLVL? justo después de SLVL (no está en el original):
+    se comprueba su sitio y se quita para comparar el resto con el script original."""
+    i = grabacion.index(('consulta', 'SLVL?'))
+    assert grabacion[i - 1][:2] == ('escribe', grabacion[i - 1][1]) and grabacion[i - 1][1].startswith('SLVL ')
+    resto = grabacion[:i] + grabacion[i + 1:]
+    assert ('consulta', 'SLVL?') not in resto
+    return resto
+
+
 CASOS = [
     dict(f_inicio=10, f_fin=1000, puntos=3, promedios=2, pendiente=24),
     dict(f_inicio=0.05, f_fin=50, puntos=4, promedios=1, pendiente=12, tau=0.3, logaritmico=False),
@@ -76,7 +86,7 @@ def test_barrido_mismos_comandos_y_mismo_csv(reloj, tmp_path, recurso, caso):
         fm.anadir(medida.fila_csv(fila))
 
     assert medida.barrido(li, cfg, lambda: False, lambda: None, al_punto, log=lambda t: None) == 'completo'
-    assert _solo_instrumento(reloj) == grabacion_original
+    assert _sin_slvl(_solo_instrumento(reloj)) == grabacion_original
     fm.cerrar({'Barrido (Hz)': medida.texto_barrido(cfg, len(filas)), 'Duracion (s)': '0.0'})
 
     # --- mismas filas de datos, carácter a carácter

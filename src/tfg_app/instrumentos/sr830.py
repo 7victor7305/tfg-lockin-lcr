@@ -9,6 +9,9 @@ Comandos, formatos y orden copiados de Lock IN\\medir_lockin.py (clase SR830), s
     barrido      FREQ f, ICPL 0|1, OFLT i, SENS i / SENS?, SNAP? 1,2, LIAS?
     cierre       LOCL 0
 
+Añadido en la app (no está en el original): SLVL? tras preparar, para comprobar la amplitud
+del Sine Out que ha quedado puesta. Es solo una consulta: no cambia nada en el instrumento.
+
 Las dos clases, SR830 (real) y SR830Simulado, tienen los mismos métodos y atributos, así que el
 código de medida no necesita saber con cuál trabaja.
 
@@ -98,6 +101,20 @@ def Z_desde_V(V, f, amplitud, Rs, Cp_pF, Rsrc, correccion_fase=0.0):
         return zs / H - zs - Rsrc
 
 
+def Z_desde_V_calibrada(V, V_cal, f, Rs, Cp_pF, Rsrc):
+    """Impedancia con calibración THRU: V_cal es la tensión en A medida a la misma frecuencia con el
+    circuito sustituido por un corto (Sine Out directo a A, con la Rs puesta).
+
+        corto:     V_cal = V_out · Zs/(Zs + Rsrc)
+        circuito:  V     = V_out · Zs/(Zs + Rsrc + Z)      ->   Z = (Zs + Rsrc)·(V_cal/V − 1)
+
+    Es la fórmula de Z_desde_V con la V_out real (deducida de V_cal) en vez de la amplitud nominal;
+    la fase del instrumento y del cable se cancela, así que no se aplica corrección de fase."""
+    zs = Zs(f, Rs, Cp_pF)
+    with np.errstate(divide='ignore', invalid='ignore'):
+        return (zs + Rsrc) * (np.asarray(V_cal) / np.asarray(V) - 1)
+
+
 # ==============================================================================
 # INSTRUMENTO REAL
 # ==============================================================================
@@ -167,6 +184,10 @@ class SR830:
         self.w('SYNC 1')                          # filtro síncrono (< 200 Hz)
         self.w(f'SLVL {amplitud:.3f}')
 
+    def amplitud_leida(self):
+        """Amplitud del Sine Out que tiene puesta el SR830 (SLVL?, V rms). Solo lee."""
+        return float(self.q('SLVL?'))
+
     def frecuencia(self, f):
         self.w(f'FREQ {f:.6g}')
 
@@ -216,13 +237,17 @@ class SR830Simulado:
     (mismo modelo que SR830Simulado de medir_lockin.py).
 
     Además, para que los datos sean realistas, marca sobrecarga cuando la lectura supera el fondo
-    de escala. fallar_tras = n hace que la lectura n+1 dé un timeout (para probar los errores)."""
+    de escala. fallar_tras = n hace que la lectura n+1 dé un timeout (para probar los errores).
+
+    Para probar la calibración: corto = True sustituye el circuito por un cable, y factor_sine_out
+    es la fracción de la amplitud pedida que llega de verdad (1 = ideal; 0.545 imita un Sine Out
+    que da la mitad de lo esperado)."""
 
     simulado = True
     backend = 'simulador'
 
     def __init__(self, circuito='RC serie', R=1e3, C=100e-9, Rs=10e6, Cp_pF=25.0, Rsrc=50.0,
-                 semilla=None, fallar_tras=None):
+                 semilla=None, fallar_tras=None, factor_sine_out=1.0):
         if circuito not in CIRCUITOS:
             raise ValueError(f'Circuito desconocido: {circuito}')
         self.recurso = 'SIM'
@@ -233,6 +258,8 @@ class SR830Simulado:
         self.dc = False
         self.rng = np.random.default_rng(semilla)
         self.fallar_tras = fallar_tras
+        self.factor_sine_out = factor_sine_out
+        self.corto = False
         self.lecturas = 0
         self._ovl = False
         self.abierto = True
@@ -250,6 +277,10 @@ class SR830Simulado:
     def preparar(self, amplitud, pendiente=24):
         self._comprobar()
         self.amplitud = float(f'{amplitud:.3f}')
+
+    def amplitud_leida(self):
+        self._comprobar()
+        return self.amplitud
 
     def frecuencia(self, f):
         self._comprobar()
@@ -270,7 +301,8 @@ class SR830Simulado:
     def tension(self):
         """Tensión compleja sin ruido en la entrada A."""
         zs = Zs(self.f, self.Rs, self.Cp_pF)
-        return complex(self.amplitud * zs / (zs + self.Rsrc + Z_dut_nominal(self.circuito, self.f, self.R, self.C)))
+        z = 0.0 if self.corto else Z_dut_nominal(self.circuito, self.f, self.R, self.C)
+        return complex(self.amplitud * self.factor_sine_out * zs / (zs + self.Rsrc + z))
 
     def xy(self):
         self._comprobar()
