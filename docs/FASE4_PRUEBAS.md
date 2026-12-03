@@ -49,4 +49,25 @@ script, cada barrido empieza con `OUTX` + `*IDN?` (lo que el script hacía al ab
 `PHAS 0` sigue sin añadirse (pendiente desde la Fase 0): si la fase sale desplazada respecto al
 script, apúntalo.
 
+## Calibración con el circuito en corto (v0.7.0)
+
+Se añadió tras medir un RC paralelo 10k ∥ 10n sin Rs externa: en la entrada A había 0,109 V en vez
+de ~0,2 V y la app daba la impedancia de la entrada (≈ 8 MΩ, ≈ 30 pF) en vez de la del circuito.
+
+- **Amplitud:** tras `SLVL` se lee `SLVL?` (solo lectura). Si no coincide con la pedida, aviso en el
+  registro; el valor queda en el `_parametros.txt`.
+- **Calibrar (corto)…:** quita el circuito, une Sine Out y la entrada A con un cable **dejando la Rs
+  a masa** y calibra con el mismo barrido, amplitud y Rs que la medida. Misma secuencia de comandos
+  que un barrido. Se guarda en `TFG\Lock IN\calibraciones\THRU_Rs..._A...V_<fecha>.csv`.
+  Con «Usar la calibración», Z = (Zs + Rsrc)·(V_cal/V − 1) con la V_cal de cada frecuencia (sin
+  corrección de fase: ya va incluida). Si la calibración no encaja o tiene avisos, se puede medir
+  con ella igualmente, sin ella o cancelar.
+- **Sobrecarga** sigue siendo la del SR830 (bits 0-2 de `LIAS?`). **Poca caída de tensión** es un
+  criterio de la app: el circuito se lleva menos del 1 % de la señal (cuadrado naranja en Bode).
+- **Aviso de Rs:** antes de medir, si |Rs ∥ Cp| y |Z| nominal difieren más de 100 veces en alguna
+  frecuencia (se puede medir de todas formas).
+
+En el laboratorio: con el Sine Out directo a A y SLVL 0,2 V, el panel debe marcar R ≈ 0,200 V. Si
+marca ≈ 0,109 V, el problema está en el Sine Out o en el cable, no en el circuito.
+
 Si algo falla, pásame `%APPDATA%\TFG_Lockin_LCR\registro.log` y el CSV de la medida.

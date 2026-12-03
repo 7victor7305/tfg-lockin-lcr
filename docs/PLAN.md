@@ -32,6 +32,7 @@
 - [ ] **Fase 4**: pestaña de medida del Lock-in.
   - [x] Pestaña con lo de `medir_lockin.py` (mismos comandos, esperas y orden; mismo CSV carácter a carácter y mismas claves del `_parametros.txt`, comprobado por test), iniciar/pausar/parar, gráficas en vivo, CSV punto a punto, carpetas por circuito en `TFG\Lock IN`. La conexión queda abierta entre barridos: cada barrido envía `OUTX`/`*IDN?` al empezar y `LOCL 0` al acabar, como al abrir/cerrar en el script. 189 tests.
   - [ ] Prueba del usuario: [`docs/FASE4_PRUEBAS.md`](FASE4_PRUEBAS.md).
+  - [x] (3 de diciembre, v0.7.0) Tras la primera medida real: lectura de `SLVL?`, calibración con el circuito en corto (opcional, se puede medir aunque falle), indicador «poca caída de tensión» (distinto de la sobrecarga de `LIAS?`) y aviso si Rs y |Z| nominal difieren más de 100 veces. Única novedad en los comandos: la consulta `SLVL?` tras `SLVL`.
 - [ ] **Fase 5**: pestaña de Análisis, con tests de regresión frente a los scripts antiguos.
   - [x] «Un barrido» (cálculos, gráficas y CSV de resultados idénticos a `analizar_csv_7600.py` con todas las medidas del pendrive, las de la app y el formato del 7600), «Comparar medidas» (superponer y exportar PNG/PDF/SVG) y «Electrodos interdigitados» (`modelos.py` del hub; `unidades.py` incluido). Botón «Analizar esta medida» en las pestañas de medida. 211 tests.
   - [ ] Prueba del usuario: [`docs/FASE5_PRUEBAS.md`](FASE5_PRUEBAS.md). Falta un CSV real del pendrive del 7600.
