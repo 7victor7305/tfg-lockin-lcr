@@ -118,6 +118,9 @@
     <ul>
       <li><b>Medida Lock-in</b> y <b>Medida LCR</b>: barridos con gráfica en vivo, pausa y parada. Los datos
         se guardan punto a punto (no se pierden si falla la comunicación).</li>
+      <li><b>Calibración del Lock-in con el circuito en corto</b>: la impedancia se calcula con la tensión
+        real en cada frecuencia en vez de con la amplitud nominal del Sine Out. Antes de medir avisa si la
+        resistencia a masa no es adecuada para el circuito.</li>
       <li>Las medidas van a la carpeta <code>TFG</code> del pendrive, una carpeta por circuito:
         <code>TFG\LCR meter\RC-serie\RC-serie_R1k_C100n.csv</code>. Si el pendrive no está, van a
         <code>Documentos\TFG_datos</code>.</li>
